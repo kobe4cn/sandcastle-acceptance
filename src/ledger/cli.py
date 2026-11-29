@@ -76,6 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="AMOUNT",
         help="only expenses of at most this amount",
     )
+    ls.add_argument("--month", type=_month, default=None, help="YYYY-MM")
     ls.add_argument("--json", action="store_true", help="print expenses as a JSON array")
 
     report = sub.add_parser("report", help="totals by category")
@@ -151,7 +152,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"added #{new_id}")
         elif args.cmd == "list":
             expenses = db.list_expenses(
-                conn, args.category, min_cents=args.min_cents, max_cents=args.max_cents
+                conn,
+                args.category,
+                min_cents=args.min_cents,
+                max_cents=args.max_cents,
+                month=args.month,
             )
             if args.reverse:
                 expenses = expenses[::-1]

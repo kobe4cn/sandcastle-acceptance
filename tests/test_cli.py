@@ -991,3 +991,68 @@ def test_import_rejects_non_utf8_file(
     path.write_bytes(b"id,date,category,amount,note\n1,2026-01-02,caf\xe9,1.00,\n")
     assert main(["import", str(path)]) == 2
     assert capsys.readouterr().err == f"error: not a UTF-8 file: {path}\n"
+
+
+def test_list_with_month_prints_only_that_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    capsys.readouterr()
+    assert main(["list", "--month", "2026-01"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == [
+        "1\t2026-01-02\tfood\t10.00\t",
+        "2\t2026-01-31\ttravel\t3.00\t",
+    ]
+    assert captured.err == ""
+
+
+def test_list_json_with_month_prints_only_that_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    capsys.readouterr()
+    assert main(["list", "--month", "2026-01", "--json"]) == 0
+    assert capsys.readouterr().out == (
+        '[{"id": 1, "date": "2026-01-02", "amount": "10.00", "category": "food", "note": ""}, '
+        '{"id": 2, "date": "2026-01-31", "amount": "3.00", "category": "travel", "note": ""}]\n'
+    )
+
+
+def test_list_with_month_combines_with_category_and_limit(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    assert main(["add", "4", "food", "--on", "2026-01-20"]) == 0
+    capsys.readouterr()
+    assert main(["list", "--month", "2026-01", "--category", "Food", "--limit", "1"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["1\t2026-01-02\tfood\t10.00\t"]
+
+
+def test_list_with_month_does_not_match_same_month_of_other_year(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    capsys.readouterr()
+    assert main(["list", "--month", "2025-01"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["4\t2025-01-15\tfood\t7.00\t"]
+
+
+def test_list_with_empty_month_prints_no_expenses(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    capsys.readouterr()
+    assert main(["list", "--month", "2026-03"]) == 0
+    assert capsys.readouterr().out == "no expenses\n"
+    assert main(["list", "--month", "2026-03", "--json"]) == 0
+    assert capsys.readouterr().out == "[]\n"
+
+
+def test_list_rejects_invalid_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["list", "--month", "2026-13"])
+    assert exc.value.code == 2
+    assert "invalid month" in capsys.readouterr().err

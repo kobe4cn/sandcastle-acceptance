@@ -15,3 +15,4 @@
 - Add `--json` to `ledger compare` (#118)
 - Add `--month` to `ledger export` (#120)
 - Add `--month` to `ledger report` (#122)
+- Add `--month` to `ledger list` (#126)
