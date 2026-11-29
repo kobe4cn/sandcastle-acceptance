@@ -17,6 +17,7 @@ uv run ledger report
 uv run ledger report --average   # average spend per expense, by category
 uv run ledger report --share   # percentage of total spending, by category; not with --average
 uv run ledger report --category food   # only one category; combines with --average or --share
+uv run ledger report --month 2026-03   # only expenses dated in that month; combines with --average, --share and --category
 uv run ledger budget set food 300   # monthly budget for a category
 uv run ledger budget list   # prints "no budgets set" when there are none
 uv run ledger budget list --json   # same, as a JSON object, e.g. {"food": "100.00"}
@@ -117,7 +118,7 @@ budgets exist it prints `no budgets set` (`--json` still prints `[]`). A malform
 ## Spending share by category
 
 `ledger report --share` prints each category's percentage of total spending over all recorded
-expenses, one tab-separated `<category> <percent>` line per category with one decimal place,
+expenses (or, with `--month YYYY-MM`, over that month's expenses), one tab-separated `<category> <percent>` line per category with one decimal place,
 largest first (ties sorted by category name). It cannot be combined with `--average`; with
 `--category` the single category is always 100.0%:
 

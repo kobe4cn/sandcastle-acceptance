@@ -294,6 +294,48 @@ def test_report_share_with_category_is_whole_share(
     assert capsys.readouterr().out.splitlines() == ["food\t100.0%"]
 
 
+def test_report_with_month_totals_only_that_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["add", "10", "food", "--on", "2026-03-01"]) == 0
+    assert main(["add", "2.50", "food", "--on", "2026-03-31"]) == 0
+    assert main(["add", "40", "rent", "--on", "2026-03-15"]) == 0
+    assert main(["add", "99", "food", "--on", "2026-02-28"]) == 0
+    assert main(["add", "77", "travel", "--on", "2026-04-01"]) == 0
+    capsys.readouterr()
+    assert main(["report", "--month", "2026-03"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["rent\t40.00", "food\t12.50"]
+
+
+def test_report_share_with_month_is_share_within_that_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["add", "25", "food", "--on", "2026-03-02"]) == 0
+    assert main(["add", "15", "rent", "--on", "2026-03-03"]) == 0
+    assert main(["add", "60", "rent", "--on", "2026-02-01"]) == 0
+    capsys.readouterr()
+    assert main(["report", "--share", "--month", "2026-03"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["food\t62.5%", "rent\t37.5%"]
+
+
+def test_report_with_month_and_no_expenses_prints_no_expenses(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["add", "25", "food", "--on", "2026-02-02"]) == 0
+    capsys.readouterr()
+    assert main(["report", "--month", "2026-03"]) == 0
+    assert capsys.readouterr().out == "no expenses\n"
+
+
+def test_report_rejects_invalid_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["report", "--month", "2026-13"])
+    assert exc.value.code == 2
+    assert "invalid month" in capsys.readouterr().err
+
+
 def test_report_share_and_average_are_mutually_exclusive(ledger_db: Path) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["report", "--share", "--average"])

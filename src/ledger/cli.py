@@ -87,6 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--share", action="store_true", help="percentage of total spending, per category"
     )
     report.add_argument("--category", help="only report this category")
+    report.add_argument("--month", type=_month, default=None, help="YYYY-MM")
 
     rm = sub.add_parser("delete", help="delete an expense by id")
     rm.add_argument("id", type=int)
@@ -178,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
                 for row in expenses:
                     print(f"{row.id}\t{row.spent_on}\t{row.category}\t{format_cents(row.amount_cents)}\t{row.note}")
         elif args.cmd == "report":
-            rows = list(db.list_expenses(conn, args.category))
+            rows = list(db.list_expenses(conn, args.category, month=args.month))
             if not rows:
                 print("no expenses")
             elif args.average:

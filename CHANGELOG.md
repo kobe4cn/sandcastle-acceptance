@@ -14,3 +14,4 @@
 - Add `ledger import` to load expenses from an export CSV (#115)
 - Add `--json` to `ledger compare` (#118)
 - Add `--month` to `ledger export` (#120)
+- Add `--month` to `ledger report` (#122)
