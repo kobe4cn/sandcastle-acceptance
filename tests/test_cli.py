@@ -817,6 +817,33 @@ def test_compare_defaults_to_current_month(
     assert capsys.readouterr().out.splitlines() == ["food\t4.00\t0.00\t+4.00\tn/a"]
 
 
+def test_compare_json_prints_comparison_as_array(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["add", "30", "food", "--on", "2026-02-10"]) == 0
+    assert main(["add", "37.50", "food", "--on", "2026-03-05"]) == 0
+    assert main(["add", "20", "travel", "--on", "2026-02-11"]) == 0
+    assert main(["add", "15", "travel", "--on", "2026-03-12"]) == 0
+    assert main(["add", "4.20", "books", "--on", "2026-03-01"]) == 0
+    assert main(["add", "8", "rent", "--on", "2026-02-01"]) == 0
+    assert main(["add", "99", "food", "--on", "2026-01-31"]) == 0
+    capsys.readouterr()
+    assert main(["compare", "--month", "2026-03", "--json"]) == 0
+    assert capsys.readouterr().out == (
+        '[{"category": "books", "current": 420, "previous": 0, "change": 420}, '
+        '{"category": "food", "current": 3750, "previous": 3000, "change": 750}, '
+        '{"category": "rent", "current": 0, "previous": 800, "change": -800}, '
+        '{"category": "travel", "current": 1500, "previous": 2000, "change": -500}]\n'
+    )
+
+
+def test_compare_json_without_expenses_prints_empty_array(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["compare", "--month", "2026-05", "--json"]) == 0
+    assert capsys.readouterr().out == "[]\n"
+
+
 def _list_without_ids(capsys: pytest.CaptureFixture[str]) -> list[str]:
     assert main(["list"]) == 0
     return [line.split("\t", 1)[1] for line in capsys.readouterr().out.splitlines()]

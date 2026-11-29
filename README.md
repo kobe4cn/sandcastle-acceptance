@@ -35,6 +35,7 @@ uv run ledger export --output out.csv --category food   # write to a file; print
 uv run ledger import out.csv   # add expenses from an export CSV (ids ignored); all or nothing, prints "imported N expenses"
 uv run ledger import out.csv --dry-run   # validate only; prints "would import N expenses", or "error: line N: ..." for the first bad row
 uv run ledger compare --month 2026-03   # per-category change vs the previous month; default: current month
+uv run ledger compare --json   # same, as a JSON array of {category, current, previous, change} in cents
 uv run ledger --version   # or: uv run ledger -V
 ```
 
@@ -86,6 +87,9 @@ that month or the month before, sorted by category name: category, month total, 
 total, signed change and signed change percent rounded to a whole number (half away from zero).
 A category missing from one month shows `0.00` for it; when the previous total is `0.00` the
 percent is `n/a`. If neither month has expenses it prints `no expenses`.
+With `--json` (combines with `--month`) it prints the same rows as a JSON array of
+`{"category", "current", "previous", "change"}` objects with amounts in integer cents, and `[]`
+when neither month has expenses.
 
 ```bash
 uv run ledger compare --month 2026-03

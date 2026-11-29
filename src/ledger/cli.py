@@ -119,6 +119,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     compare = sub.add_parser("compare", help="per-category spending vs the previous month")
     compare.add_argument("--month", type=_month, default=None, help="YYYY-MM, default this month")
+    compare.add_argument(
+        "--json", action="store_true", help="print the comparison as a JSON array"
+    )
 
     export = sub.add_parser("export", help="write expenses as CSV")
     export.add_argument("--category")
@@ -265,18 +268,26 @@ def main(argv: list[str] | None = None) -> int:
             # The day before the 1st is in the previous month, including across a year boundary.
             previous = (date.fromisoformat(month + "-01") - timedelta(days=1)).strftime("%Y-%m")
             changes = compare_months(db.list_expenses(conn), month, previous)
-            if not changes:
-                print("no expenses")
-            for cat, cur, prev in changes:
-                pct = change_percent(cur, prev)
-                if pct is None:
-                    pct_text = "n/a"
-                else:
-                    pct_text = f"{'-' if pct < 0 else '+'}{abs(pct)}%"
-                print(
-                    f"{cat}\t{format_cents(cur)}\t{format_cents(prev)}\t"
-                    f"{format_signed_cents(cur - prev)}\t{pct_text}"
-                )
+            if args.json:
+                # Integer cents (unlike other --json outputs) so callers can do arithmetic.
+                items = [
+                    {"category": cat, "current": cur, "previous": prev, "change": cur - prev}
+                    for cat, cur, prev in changes
+                ]
+                print(json.dumps(items, ensure_ascii=False))
+            else:
+                if not changes:
+                    print("no expenses")
+                for cat, cur, prev in changes:
+                    pct = change_percent(cur, prev)
+                    if pct is None:
+                        pct_text = "n/a"
+                    else:
+                        pct_text = f"{'-' if pct < 0 else '+'}{abs(pct)}%"
+                    print(
+                        f"{cat}\t{format_cents(cur)}\t{format_cents(prev)}\t"
+                        f"{format_signed_cents(cur - prev)}\t{pct_text}"
+                    )
         elif args.cmd == "export":
             rows = db.list_expenses(conn, args.category)
             text = expenses_to_csv(rows)
