@@ -13,3 +13,4 @@
 - Sort `ledger budget list` (and `--json`) by category name (#114)
 - Add `ledger import` to load expenses from an export CSV (#115)
 - Add `--json` to `ledger compare` (#118)
+- Add `--month` to `ledger export` (#120)

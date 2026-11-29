@@ -104,9 +104,14 @@ def list_expenses(
     *,
     min_cents: int | None = None,
     max_cents: int | None = None,
+    month: str | None = None,
 ) -> list[Expense]:
+    """List expenses by date; ``month`` is a normalized ``YYYY-MM`` like in ``count_expenses``."""
     where, cat_args = _category_filter(category)
     args: tuple[str | int, ...] = cat_args
+    if month is not None:
+        where += " AND spent_on LIKE ?" if where else " WHERE spent_on LIKE ?"
+        args += (f"{month}-%",)
     if min_cents is not None:
         where += " AND amount_cents >= ?" if where else " WHERE amount_cents >= ?"
         args += (min_cents,)

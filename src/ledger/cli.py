@@ -125,6 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     export = sub.add_parser("export", help="write expenses as CSV")
     export.add_argument("--category")
+    export.add_argument("--month", type=_month, default=None, help="YYYY-MM")
     export.add_argument("--output", metavar="PATH", help="write to a file instead of stdout")
 
     imp = sub.add_parser("import", help="add expenses from a CSV written by ledger export")
@@ -289,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
                         f"{format_signed_cents(cur - prev)}\t{pct_text}"
                     )
         elif args.cmd == "export":
-            rows = db.list_expenses(conn, args.category)
+            rows = db.list_expenses(conn, args.category, month=args.month)
             text = expenses_to_csv(rows)
             if args.output is None:
                 sys.stdout.write(text)

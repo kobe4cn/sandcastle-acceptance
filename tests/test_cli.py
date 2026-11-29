@@ -758,6 +758,41 @@ def test_export_unwritable_output_is_an_error(
     assert not path.exists()
 
 
+def test_export_with_month_writes_only_that_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    capsys.readouterr()
+    assert main(["export", "--month", "2026-01"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == (
+        "id,date,category,amount,note\n"
+        "1,2026-01-02,food,10.00,\n"
+        "2,2026-01-31,travel,3.00,\n"
+    )
+    assert captured.err == ""
+
+
+def test_export_with_month_and_category_combines_filters(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_across_months()
+    capsys.readouterr()
+    assert main(["export", "--month", "2026-01", "--category", "Food"]) == 0
+    assert capsys.readouterr().out == (
+        "id,date,category,amount,note\n1,2026-01-02,food,10.00,\n"
+    )
+
+
+def test_export_rejects_invalid_month(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["export", "--month", "2026-13"])
+    assert exc.value.code == 2
+    assert "invalid month" in capsys.readouterr().err
+
+
 def test_compare_prints_month_over_month_per_category(
     ledger_db: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
