@@ -19,6 +19,7 @@ uv run ledger report --average   # average spend per expense, by category
 uv run ledger report --share   # percentage of total spending, by category; not with --average
 uv run ledger report --category food   # only one category; combines with --average or --share
 uv run ledger report --month 2026-03   # only expenses dated in that month; combines with --average, --share and --category
+uv run ledger report --top 3   # only the 3 largest categories; combines with --share, --category and --month; not with --average
 uv run ledger budget set food 300   # monthly budget for a category
 uv run ledger budget list   # prints "no budgets set" when there are none
 uv run ledger budget list --json   # same, as a JSON object, e.g. {"food": "100.00"}

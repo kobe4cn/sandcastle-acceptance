@@ -28,14 +28,22 @@ def _month(text: str) -> str:
     return dt.strftime("%Y-%m")
 
 
-def _positive_int(text: str) -> int:
+def _parse_positive(text: str, what: str) -> int:
     try:
         n = int(text)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"invalid limit {text!r}, expected an integer") from None
+        raise argparse.ArgumentTypeError(f"invalid {what} {text!r}, expected an integer") from None
     if n <= 0:
-        raise argparse.ArgumentTypeError(f"invalid limit {text!r}, must be at least 1")
+        raise argparse.ArgumentTypeError(f"invalid {what} {text!r}, must be at least 1")
     return n
+
+
+def _positive_int(text: str) -> int:
+    return _parse_positive(text, "limit")
+
+
+def _top_count(text: str) -> int:
+    return _parse_positive(text, "top")
 
 
 def _amount(text: str) -> int:
@@ -89,6 +97,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     report.add_argument("--category", help="only report this category")
     report.add_argument("--month", type=_month, default=None, help="YYYY-MM")
+    report.add_argument(
+        "--top",
+        type=_top_count,
+        default=None,
+        metavar="N",
+        help="only the N categories with the largest totals; not with --average",
+    )
 
     rm = sub.add_parser("delete", help="delete an expense by id")
     rm.add_argument("id", type=int)
@@ -184,6 +199,10 @@ def main(argv: list[str] | None = None) -> int:
                 for row in expenses:
                     print(f"{row.id}\t{row.spent_on}\t{row.category}\t{format_cents(row.amount_cents)}\t{row.note}")
         elif args.cmd == "report":
+            # --average is sorted by name, so "the N largest" has no meaning there.
+            if args.top is not None and args.average:
+                print("error: --top cannot be combined with --average", file=sys.stderr)
+                return 2
             rows = list(db.list_expenses(conn, args.category, month=args.month))
             if not rows:
                 print("no expenses")
@@ -191,10 +210,10 @@ def main(argv: list[str] | None = None) -> int:
                 for cat, avg in average_by_category(rows).items():
                     print(f"{cat}\t{format_cents(avg)}")
             elif args.share:
-                for cat, share in category_share(rows).items():
+                for cat, share in list(category_share(rows).items())[: args.top]:
                     print(f"{cat}\t{share:.1f}%")
             else:
-                for cat, cents in totals_by_category(rows).items():
+                for cat, cents in list(totals_by_category(rows).items())[: args.top]:
                     print(f"{cat}\t{format_cents(cents)}")
         elif args.cmd == "delete":
             if not db.delete_expense(conn, args.id):

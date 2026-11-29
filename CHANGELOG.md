@@ -16,3 +16,4 @@
 - Add `--month` to `ledger export` (#120)
 - Add `--month` to `ledger report` (#122)
 - Add `--month` to `ledger list` (#126)
+- Add `--top` to `ledger report` (#130)

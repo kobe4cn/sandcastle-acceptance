@@ -336,6 +336,98 @@ def test_report_rejects_invalid_month(
     assert "invalid month" in capsys.readouterr().err
 
 
+def _add_three_categories(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["add", "10", "food", "--on", "2026-01-02"]) == 0
+    assert main(["add", "40", "rent", "--on", "2026-01-02"]) == 0
+    assert main(["add", "25", "travel", "--on", "2026-01-02"]) == 0
+    capsys.readouterr()
+
+
+def test_report_top_prints_only_the_largest_categories(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_three_categories(capsys)
+    assert main(["report", "--top", "2"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["rent\t40.00", "travel\t25.00"]
+
+
+def test_report_top_breaks_ties_at_the_boundary_by_category_name(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["add", "40", "rent", "--on", "2026-01-02"]) == 0
+    assert main(["add", "10", "travel", "--on", "2026-01-02"]) == 0
+    assert main(["add", "10", "food", "--on", "2026-01-02"]) == 0
+    capsys.readouterr()
+    assert main(["report", "--top", "2"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["rent\t40.00", "food\t10.00"]
+
+
+def test_report_top_larger_than_category_count_prints_all(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_three_categories(capsys)
+    assert main(["report", "--top", "10"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "rent\t40.00",
+        "travel\t25.00",
+        "food\t10.00",
+    ]
+
+
+def test_report_top_with_share_keeps_share_of_the_overall_total(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_three_categories(capsys)
+    assert main(["report", "--share", "--top", "1"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["rent\t53.3%"]
+
+
+def test_report_top_with_month_applies_after_filtering(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["add", "99", "rent", "--on", "2026-02-01"]) == 0
+    assert main(["add", "10", "food", "--on", "2026-03-01"]) == 0
+    assert main(["add", "5", "travel", "--on", "2026-03-02"]) == 0
+    capsys.readouterr()
+    assert main(["report", "--month", "2026-03", "--top", "1"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["food\t10.00"]
+
+
+def test_report_top_with_category_prints_that_category(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_three_categories(capsys)
+    assert main(["report", "--category", "food", "--top", "1"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["food\t10.00"]
+
+
+def test_report_top_with_average_is_rejected(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _add_three_categories(capsys)
+    assert main(["report", "--average", "--top", "2"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "error: --top cannot be combined with --average\n"
+
+
+@pytest.mark.parametrize(
+    ("top_args", "message"),
+    [
+        (["--top", "0"], "invalid top '0', must be at least 1"),
+        (["--top=-1"], "invalid top '-1', must be at least 1"),
+        (["--top", "abc"], "invalid top 'abc', expected an integer"),
+    ],
+)
+def test_report_rejects_invalid_top(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str], top_args: list[str], message: str
+) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["report", *top_args])
+    assert exc.value.code == 2
+    assert message in capsys.readouterr().err
+
+
 def test_report_share_and_average_are_mutually_exclusive(ledger_db: Path) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["report", "--share", "--average"])
