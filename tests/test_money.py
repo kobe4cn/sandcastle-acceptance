@@ -7,6 +7,7 @@ from ledger.money import (
     format_basis_points,
     format_cents,
     format_cents_grouped,
+    format_permille,
     format_signed_cents,
     parse_amount,
 )
@@ -117,3 +118,11 @@ def test_format_basis_points_renders_percent_with_two_decimals(bp: int, text: st
 )
 def test_clamp_percent_limits_value_to_zero_through_hundred(value: float, expected: float) -> None:
     assert clamp_percent(value) == expected
+
+
+@pytest.mark.parametrize(
+    "pm, text",
+    [(1234, "123.4‰"), (0, "0.0‰"), (-5, "-0.5‰"), (-150, "-15.0‰")],
+)
+def test_format_permille_renders_one_decimal(pm: int, text: str) -> None:
+    assert format_permille(pm) == text

@@ -64,3 +64,11 @@ def format_basis_points(bp: int) -> str:
 def clamp_percent(value: float) -> float:
     """Clamp a percentage into the range 0-100 (-3 -> 0.0, 42.5 -> 42.5, 120 -> 100.0)."""
     return min(max(value, 0.0), 100.0)
+
+
+def format_permille(pm: int) -> str:
+    """Format permille with one decimal (1234 -> "123.4‰", -5 -> "-0.5‰")."""
+    # Sign-first like `format_cents`: `//` floors toward -inf, so -5 would be "-1.5‰".
+    sign = "-" if pm < 0 else ""
+    magnitude = abs(pm)
+    return f"{sign}{magnitude // 10}.{magnitude % 10}‰"
