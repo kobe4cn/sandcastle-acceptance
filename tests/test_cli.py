@@ -75,6 +75,16 @@ def test_version_matches_dunder(ledger_db: Path, capsys: pytest.CaptureFixture[s
     assert capsys.readouterr().out == f"ledger {ledger.__version__}\n"
 
 
+def test_version_subcommand_prints_version_without_creating_db(
+    ledger_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["version"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"ledger {version('ledger')}\n"
+    assert captured.err == ""
+    assert not ledger_db.exists()
+
+
 def test_budget_set_and_list(ledger_db: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["budget", "set", "travel", "50"]) == 0
     assert main(["budget", "set", "Food", "200"]) == 0

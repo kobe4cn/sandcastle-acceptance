@@ -41,6 +41,7 @@ uv run ledger import out.csv --dry-run   # validate only; prints "would import N
 uv run ledger compare --month 2026-03   # per-category change vs the previous month; default: current month
 uv run ledger compare --json   # same, as a JSON array of {category, current, previous, change} in cents
 uv run ledger --version   # or: uv run ledger -V
+uv run ledger version   # same output as --version, e.g. "ledger 0.1.0"
 ```
 
 ## Deleting an expense

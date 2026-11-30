@@ -1,4 +1,4 @@
-"""Command line: ledger add | list | report | delete | budget | status | categories | count | export | import | compare."""
+"""Command line: ledger add | list | report | delete | budget | status | categories | count | export | import | compare | version."""
 
 from __future__ import annotations
 
@@ -150,11 +150,17 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument(
         "--dry-run", action="store_true", help="validate the file without adding anything"
     )
+
+    sub.add_parser("version", help="print the installed version")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    # Handled before db.connect() so printing the version never creates a ledger.db.
+    if args.cmd == "version":
+        print(f"ledger {__version__}")
+        return 0
     conn = db.connect()
     try:
         if args.cmd == "add":
