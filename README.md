@@ -148,3 +148,4 @@ Percentages are rounded to one decimal place, so they do not always add up to ex
 
 Money is always integer cents (`src/ledger/money.py`); format only for display.
 The CLI reads the database path from `LEDGER_DB`.
+- S07f probe
