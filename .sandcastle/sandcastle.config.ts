@@ -36,6 +36,7 @@ export default defineProject({
     // 演练标记（仅验收用）：分支根目录有 DRILL_OOM / DRILL_PIDS / DRILL_HANG 时门槛故意吃内存、开进程、挂住。
     script: () =>
       [
+        "set -e",
         "if [ -f DRILL_OOM ]; then python3 -c 'b = bytearray(3 << 30); print(len(b))'; fi",
         "if [ -f DRILL_PIDS ]; then for i in $(seq 1 2000); do sleep 120 & done; wait; fi",
         "if [ -f DRILL_HANG ]; then sleep 100000; fi",
