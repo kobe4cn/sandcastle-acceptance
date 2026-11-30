@@ -2,7 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from ledger.money import format_cents, format_cents_grouped, format_signed_cents, parse_amount
+from ledger.money import (
+    format_basis_points,
+    format_cents,
+    format_cents_grouped,
+    format_signed_cents,
+    parse_amount,
+)
 
 
 @pytest.mark.parametrize(
@@ -94,3 +100,11 @@ def test_format_grouped_inserts_thousands_separators(cents: int, text: str) -> N
 )
 def test_format_signed_cents_always_has_a_sign(cents: int, text: str) -> None:
     assert format_signed_cents(cents) == text
+
+
+@pytest.mark.parametrize(
+    "bp, text",
+    [(1234, "12.34%"), (0, "0.00%"), (-5, "-0.05%"), (-150, "-1.50%")],
+)
+def test_format_basis_points_renders_percent_with_two_decimals(bp: int, text: str) -> None:
+    assert format_basis_points(bp) == text

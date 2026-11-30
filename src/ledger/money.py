@@ -54,3 +54,8 @@ def format_cents_grouped(cents: int) -> str:
     sign = "-" if cents < 0 else ""
     magnitude = abs(cents)
     return f"{sign}{magnitude // 100:,}.{magnitude % 100:02d}"
+
+
+def format_basis_points(bp: int) -> str:
+    """Format basis points as a percentage (1 bp = 0.01%, so 1234 -> "12.34%")."""
+    return f"{format_cents(bp)}%"
