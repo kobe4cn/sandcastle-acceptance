@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from ledger.money import (
+    clamp_percent,
     format_basis_points,
     format_cents,
     format_cents_grouped,
@@ -108,3 +109,11 @@ def test_format_signed_cents_always_has_a_sign(cents: int, text: str) -> None:
 )
 def test_format_basis_points_renders_percent_with_two_decimals(bp: int, text: str) -> None:
     assert format_basis_points(bp) == text
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [(-3, 0.0), (42.5, 42.5), (120, 100.0), (0, 0.0), (100, 100.0)],
+)
+def test_clamp_percent_limits_value_to_zero_through_hundred(value: float, expected: float) -> None:
+    assert clamp_percent(value) == expected

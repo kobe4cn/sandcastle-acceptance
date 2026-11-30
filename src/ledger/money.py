@@ -59,3 +59,8 @@ def format_cents_grouped(cents: int) -> str:
 def format_basis_points(bp: int) -> str:
     """Format basis points as a percentage (1 bp = 0.01%, so 1234 -> "12.34%")."""
     return f"{format_cents(bp)}%"
+
+
+def clamp_percent(value: float) -> float:
+    """Clamp a percentage into the range 0-100 (-3 -> 0.0, 42.5 -> 42.5, 120 -> 100.0)."""
+    return min(max(value, 0.0), 100.0)
