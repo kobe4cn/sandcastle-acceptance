@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - name: Tests
-        run: uv sync && uv run pytest
+        # 验收 M4 演练：有 DRILL_SELECTED 时跳过故意弄坏的测试，PR 能合，坏 main 只留给兜底完整测试发现。
+        # Acceptance M4 drill: with DRILL_SELECTED present, skip the deliberately broken test so PRs can merge and only the fallback full run catches it.
+        run: uv sync && if [ -f DRILL_SELECTED ]; then uv run pytest --ignore=tests/test_main_broken_drill.py; else uv run pytest; fi
       - name: CI mode (vars.CI_MODE)
         env:
           CI_MODE: ${{ vars.CI_MODE }}
