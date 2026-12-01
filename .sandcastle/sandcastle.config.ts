@@ -33,7 +33,7 @@ export default defineProject({
   },
 
   gate: {
-    // 演练标记（仅验收用）：分支根目录有 DRILL_OOM / DRILL_PIDS / DRILL_HANG / DRILL_SVC 时门槛故意吃内存、开进程、挂住、连 Postgres。
+    // 演练标记（仅验收用）：分支根目录有 DRILL_OOM / DRILL_PIDS / DRILL_HANG / DRILL_SVC 时门槛故意吃内存、开进程、挂住、连 Postgres；DRILL_SELECTED 时（非 GATE_FULL）报按依赖选测试并跳过坏测试（M4）。
     script: () =>
       [
         "set -e",
@@ -41,6 +41,7 @@ export default defineProject({
         "if [ -f DRILL_PIDS ]; then for i in $(seq 1 2000); do sleep 120 & done; wait; fi",
         "if [ -f DRILL_HANG ]; then sleep 100000; fi",
         "if [ -f DRILL_SVC ]; then python3 -c 'import socket; socket.create_connection((\"postgres\", 5432), 5).close(); print(\"postgres reachable\")'; fi",
+        "if [ -f DRILL_SELECTED ] && [ -z \"${GATE_FULL:-}\" ]; then echo 'GATE_TIER: selected (drill)'; uv run mypy . && uv run ruff check . && uv run pytest --ignore=tests/test_main_broken_drill.py; exit $?; fi",
         "uv run mypy . && uv run ruff check . && uv run pytest",
       ].join("\n"),
     testFile: /\S*test_\S+\.py/,
