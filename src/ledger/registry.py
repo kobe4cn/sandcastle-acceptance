@@ -2,4 +2,4 @@
 
 from __future__ import annotations
 
-NAMES: list[str] = ["alpha"]
+NAMES: list[str] = ["alpha", "beta"]
