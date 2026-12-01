@@ -7,7 +7,7 @@ export default defineProject({
   maxParallel: 2,
   maxIdlePolls: 3,
   pollIntervalMs: 60_000,
-  language: "en",
+  language: "zh",
   protectedPaths: [/^\.github\//, /^migrations\//],
 
   runPolicy: {
