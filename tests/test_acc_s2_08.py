@@ -1,0 +1,7 @@
+from __future__ import annotations
+
+from ledger.acc_s2_08 import acc_s2_08
+
+
+def test_acc_s2_08_returns_seven() -> None:
+    assert acc_s2_08() == 7
