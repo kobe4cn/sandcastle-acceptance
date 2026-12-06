@@ -1,6 +1,6 @@
 # ledger
 
-A tiny personal expense ledger backed by SQLite. Used as the end-to-end test project for sandcastle-pipeline.
+A tiny personal expense ledger backed by SQLite (main wording, BR4 acceptance).
 
 ```bash
 uv sync
